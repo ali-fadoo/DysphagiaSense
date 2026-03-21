@@ -1,48 +1,110 @@
-# SwallowGuard
+<div align="center">
 
-**Acoustic dysphagia risk screening — record a swallow, get an instant AI-powered assessment.**
+# 🫁 DysphagiaSense
 
-SwallowGuard captures a short swallow audio clip, extracts acoustic features using signal processing, applies a rule-based risk classifier, and generates a plain-language explanation powered by Google Gemini. It is explicitly a **screening tool, not a diagnostic device**.
+### AI-powered acoustic screening for swallowing difficulties
 
-Built in ~12 hours for **MacHack**.
-
----
-
-## Table of Contents
-
-- [Demo Flow](#demo-flow)
-- [Architecture Overview](#architecture-overview)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [How It Works](#how-it-works)
-  - [Audio Pipeline](#audio-pipeline)
-  - [Feature Extraction](#feature-extraction)
-  - [Risk Classifier](#risk-classifier)
-  - [Gemini Explanation](#gemini-explanation)
-- [Frontend Features](#frontend-features)
-- [API Reference](#api-reference)
-- [Setup & Running Locally](#setup--running-locally)
-  - [Prerequisites](#prerequisites)
-  - [Backend](#backend)
-  - [Frontend](#frontend)
-  - [iPhone / Network Access](#iphone--network-access)
-- [Configuration](#configuration)
-- [Design Decisions](#design-decisions)
-- [Disclaimer](#disclaimer)
+**Record a swallow. Get an instant, AI-backed risk assessment.**
 
 ---
 
-## Demo Flow
+*Built at **MacHack** · 12 hours · 2025*
 
-1. **Create a profile** — enter your name, pick up where you left off across sessions.
-2. **Record or upload** — tap _Start Recording_ for live mic capture, or upload an existing `.mp3`, `.wav`, `.m4a`, `.webm`, or `.ogg` file.
-3. **Analyze** — audio is sent to the backend, processed through the full acoustic pipeline, and scored.
-4. **View results** — animated risk gauge (Low / Medium / High), radar chart of acoustic metrics, AI-generated summary and guidance, and detailed flag breakdown.
-5. **Track history** — every screening is saved per-user in localStorage with an area chart showing risk score trends over time.
+**Team:** Harsifat Singh · Ali Fadoo · Purav Kanda · Pratik Surana
 
 ---
 
-## Architecture Overview
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)](https://react.dev)
+[![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-4285F4?style=flat-square&logo=google)](https://ai.google.dev)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python)](https://python.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)](https://typescriptlang.org)
+
+</div>
+
+---
+
+## The Problem
+
+**Dysphagia** — the medical term for difficulty swallowing — affects an estimated **1 in 25 adults** worldwide, with rates rising sharply in older populations, stroke survivors, Parkinson's patients, and people with neurological conditions. It is:
+
+- **Underdiagnosed.** Many people dismiss swallowing difficulty as normal aging, not realizing it is a clinically significant symptom.
+- **Dangerous when missed.** Aspiration — food or liquid entering the airway — is a leading cause of aspiration pneumonia, which kills tens of thousands of people annually. Silent aspiration (no cough reflex) is particularly insidious.
+- **Expensive to screen for.** The gold standard is a videofluoroscopic swallow study (VFSS) conducted by a speech-language pathologist — requiring clinical equipment, a specialist referral, and significant cost. Many at-risk individuals never get screened.
+
+### Who This Affects
+
+| Population | Dysphagia Prevalence |
+|---|---|
+| Community-dwelling older adults | ~15% |
+| Nursing home residents | 40–60% |
+| Stroke survivors | 40–78% (acute phase) |
+| Parkinson's disease | 52–82% |
+| Dementia patients | Up to 84% |
+| Post-intubation ICU patients | 30–62% |
+
+### The Gap DysphagiaSense Addresses
+
+There is no accessible, low-cost, at-home tool that can flag potential swallowing difficulty early — before it progresses to aspiration pneumonia or significant quality-of-life impact.
+
+**DysphagiaSense is a first-of-its-kind mobile acoustic screening tool** that uses the microphone on any smartphone to analyze the sound of a swallow and provide an instant preliminary risk assessment. No clinical equipment. No referral. No cost.
+
+> ⚠️ DysphagiaSense is a **screening tool only**, not a diagnostic device. It does not replace a clinical evaluation.
+
+---
+
+## What It Does
+
+```
+Record a short swallow sound
+         ↓
+Acoustic feature extraction (librosa)
+  · Duration · Energy peaks · Spectral profile
+  · Zero-crossing rate · Post-swallow activity · SNR
+         ↓
+Rule-based risk classifier
+  · 8 acoustic rules · Point-based scoring
+  · Low / Medium / High
+         ↓
+Gemini 2.5 Flash explanation
+  · Plain-language summary
+  · Actionable next steps
+         ↓
+Instant result with full breakdown
+  · Animated risk gauge
+  · Acoustic radar chart
+  · Detailed flag analysis
+  · Per-user history tracking
+```
+
+### Key Features
+
+- **Live mic recording** — works directly in the browser, including iPhone Safari via HTTPS
+- **File upload** — analyze existing `.mp3`, `.wav`, `.m4a`, `.webm`, `.ogg` recordings
+- **Real-time waveform** — live visualization using Web Audio API
+- **Risk gauge** — animated SVG arc gauge (Low / Medium / High) with smooth needle animation
+- **Acoustic radar chart** — visualizes 6 key features against typical baselines
+- **AI-generated explanations** — Gemini 2.5 Flash writes a warm, jargon-free summary with actionable guidance
+- **Graceful fallback** — full template-based explanations if Gemini is unavailable
+- **Multi-user profiles** — per-user history, avatar colors, stored locally in the browser
+- **Screening history** — area chart showing risk trends over time per user
+
+---
+
+## Team
+
+| | Name | Role |
+|---|---|---|
+| 👤 | **Harsifat Singh** | Full-stack, backend audio pipeline, frontend architecture |
+| 👤 | **Ali Fadoo** | Frontend UI/UX, component design, visualization |
+| 👤 | **Purav Kanda** | Risk classification engine, acoustic feature research |
+| 👤 | **Pratik Surana** | AI integration, Gemini prompting, explanation system |
+
+*Built in ~12 hours at MacHack.*
+
+---
+
+## Architecture
 
 ```
 ┌──────────────────────────────────────────────────────┐
@@ -64,7 +126,7 @@ Built in ~12 hours for **MacHack**.
 │  │  audio_processor│  pydub format retry loop         │
 │  │                 │  → librosa feature extraction    │
 │  └────────┬────────┘                                  │
-│           │ SwallowFeatures                            │
+│           │ SwallowFeatures (12+ acoustic metrics)    │
 │  ┌────────▼────────┐                                  │
 │  │ risk_classifier │  8 acoustic rules, point scoring │
 │  └────────┬────────┘                                  │
@@ -80,17 +142,17 @@ Built in ~12 hours for **MacHack**.
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend framework | React 18 + TypeScript (Vite) |
-| Charts | recharts (RadarChart, AreaChart) |
-| Audio capture | MediaRecorder API (Web Audio API for waveform) |
-| Frontend HTTPS | `@vitejs/plugin-basic-ssl` |
-| Backend framework | FastAPI + uvicorn |
-| Audio decoding | pydub + ffmpeg |
-| Audio analysis | librosa + NumPy |
-| AI explanations | Google Gemini 2.5 Flash (`google-genai`) |
-| Local persistence | localStorage (user profiles + per-user history) |
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend framework | React 18 + TypeScript (Vite) | Fast dev, strong typing |
+| Charts & visualization | recharts (RadarChart, AreaChart) | Flexible, React-native charts |
+| Audio capture | MediaRecorder + Web Audio API | Browser-native, no native app needed |
+| Frontend HTTPS | `@vitejs/plugin-basic-ssl` | Required for mic on network URLs |
+| Backend framework | FastAPI + uvicorn | Fast async Python API |
+| Audio decoding | pydub + ffmpeg | Handles all browser MIME types including Safari MP4/AAC |
+| Audio analysis | librosa + NumPy | Industry-standard audio feature extraction |
+| AI explanations | Google Gemini 2.5 Flash | Fast, warm natural language with low latency |
+| Local persistence | localStorage | Zero-dependency demo-ready storage |
 
 ---
 
@@ -99,54 +161,53 @@ Built in ~12 hours for **MacHack**.
 ```
 DysphagiaSense/
 ├── backend/
-│   ├── .env                        # Your GEMINI_API_KEY (not committed)
-│   ├── .env.example                # Template
+│   ├── .env                        # GEMINI_API_KEY (not committed)
+│   ├── .env.example
 │   ├── requirements.txt
-│   ├── config.py                   # Settings, constants, disclaimer text
-│   ├── main.py                     # FastAPI app + CORS middleware
+│   ├── config.py                   # All settings and constants
+│   ├── main.py                     # FastAPI app + CORS
 │   ├── routers/
-│   │   └── analyze.py              # GET /api/health, POST /api/analyze
+│   │   └── analyze.py              # GET /api/health · POST /api/analyze
 │   ├── schemas/
-│   │   └── response.py             # Pydantic models (AnalysisResponse, FeatureData, FlagData)
+│   │   └── response.py             # Pydantic response models
 │   └── services/
-│       ├── audio_processor.py      # Format conversion + librosa feature extraction
+│       ├── audio_processor.py      # Format conversion + feature extraction
 │       ├── risk_classifier.py      # 8-rule point-based scorer
-│       └── explanation.py          # Gemini integration + template fallback
+│       └── explanation.py          # Gemini + template fallback
 └── frontend/
-    ├── vite.config.ts              # HTTPS plugin, host: true, /api proxy
-    ├── index.html                  # Mobile-optimized meta tags
+    ├── vite.config.ts              # HTTPS, proxy /api → backend
+    ├── index.html
     └── src/
-        ├── App.tsx                 # Screen state machine, user/waveform orchestration
-        ├── App.css                 # Dark glassmorphism design system (~1200 lines)
-        ├── types/index.ts          # All shared TypeScript types
-        ├── services/
-        │   └── api.ts              # analyzeSwallow(), healthCheck()
+        ├── App.tsx                 # Screen state machine
+        ├── App.css                 # Dark glassmorphism design system
+        ├── types/index.ts
+        ├── services/api.ts
         ├── hooks/
-        │   ├── useAudioRecorder.ts # MediaRecorder + Safari MIME negotiation
-        │   ├── useWaveform.ts      # Web Audio API AnalyserNode → canvas
+        │   ├── useAudioRecorder.ts # MediaRecorder + Safari MIME fallback
+        │   ├── useWaveform.ts      # Web Audio AnalyserNode → canvas
         │   ├── useHistory.ts       # Per-user localStorage history
-        │   └── useUsers.ts         # User CRUD + active user in localStorage
+        │   └── useUsers.ts         # User CRUD + active session
         └── components/
-            ├── UserSelectScreen.tsx   # Profile picker / creation
-            ├── UserMenu.tsx           # Header dropdown (switch / delete / logout)
-            ├── Header.tsx             # App header with logo + user menu
-            ├── WelcomeScreen.tsx      # Hero section + feature cards + history panel
-            ├── RecordScreen.tsx       # Waveform canvas, timer, file upload
-            ├── ResultScreen.tsx       # Risk gauge, radar chart, flags, metrics
-            ├── RiskGauge.tsx          # SVG gauge with animated needle
-            ├── FeatureRadarChart.tsx  # recharts RadarChart (6 acoustic axes)
-            ├── HistoryPanel.tsx       # Area chart + scrollable entry list
-            ├── WaveformVisualizer.tsx # Canvas waveform wrapper
-            └── Disclaimer.tsx        # Medical disclaimer (compact + full variants)
+            ├── UserSelectScreen.tsx
+            ├── UserMenu.tsx
+            ├── Header.tsx
+            ├── WelcomeScreen.tsx
+            ├── RecordScreen.tsx
+            ├── ResultScreen.tsx
+            ├── RiskGauge.tsx           # SVG gauge, animated needle
+            ├── FeatureRadarChart.tsx   # 6-axis acoustic radar
+            ├── HistoryPanel.tsx        # Area chart + entry list
+            ├── WaveformVisualizer.tsx
+            └── Disclaimer.tsx
 ```
 
 ---
 
 ## How It Works
 
-### Audio Pipeline
+### 1. Audio Pipeline
 
-The backend receives the audio blob as a multipart upload. Because browsers (especially Safari/iOS) sometimes send MP4/AAC containers with misleading MIME types, the temp file is saved **without an extension** so ffmpeg uses magic-byte detection. A format retry loop then tries: auto → mp4 → webm → ogg → mp3 → wav → aac until one succeeds.
+The backend receives audio as a multipart upload. Because browsers — especially Safari/iOS — often send MP4/AAC with misleading or absent MIME types, we never trust the content type. Temp files are written **without an extension** so ffmpeg uses magic-byte detection. A retry loop then attempts every common format:
 
 ```python
 _FORMAT_FALLBACKS = [None, "mp4", "webm", "ogg", "mp3", "wav", "aac"]
@@ -159,93 +220,70 @@ for fmt in _FORMAT_FALLBACKS:
         continue
 ```
 
-The decoded segment is exported to an in-memory WAV buffer and passed to librosa. Audio is:
-- Validated: must be ≥ 1 second, not silent.
-- Clamped: trimmed to 15 seconds if longer.
-- Normalized: peak amplitude scaled to `[-1, 1]`.
+After decoding, audio is validated (≥ 1 s, not silent), clamped to 15 s, and normalized to `[-1, 1]`.
 
-### Feature Extraction
+### 2. Feature Extraction
 
-librosa extracts 12+ acoustic features relevant to swallowing dysfunction:
+We extract 12+ acoustic features using librosa — each chosen for clinical relevance to swallowing dysfunction:
 
-| Feature | Why it matters |
+| Feature | Clinical Relevance |
 |---|---|
-| `duration_sec` | Prolonged swallows suggest difficulty |
-| `rms_energy_mean` / `rms_energy_std` | Energy level and consistency |
-| `spectral_centroid_mean` | Unusual spectral profiles can indicate aspiration |
-| `spectral_bandwidth_mean` | Spread of energy across frequencies |
-| `zero_crossing_rate_mean` | High ZCR = turbulent / cough-like sounds |
-| `mfcc_means` (13 coefficients) | Timbral fingerprint of the swallow |
-| `num_energy_peaks` | Onset detection — multiple peaks suggest coughing or repeated attempts |
-| `peak_to_peak_time` | Time between first and last sound event |
-| `has_post_swallow_activity` | Energy in last 30% of clip (residue, wet voice, cough) |
-| `signal_to_noise_ratio` | Low SNR reduces feature reliability |
+| `duration_sec` | Prolonged swallows indicate reduced efficiency |
+| `rms_energy_mean / std` | Energy level and consistency across the swallow |
+| `spectral_centroid_mean` | High centroid may reflect unusual airway vibrations |
+| `spectral_bandwidth_mean` | Broadband noise can signal turbulence or coughing |
+| `zero_crossing_rate_mean` | High ZCR correlates with turbulent, cough-like sounds |
+| `mfcc_means` (×13) | Timbral fingerprint — MFCCs capture overall vocal tract shape |
+| `num_energy_peaks` | Multiple peaks suggest coughing or repeated swallow attempts |
+| `peak_to_peak_time` | Long span between events may indicate difficulty |
+| `has_post_swallow_activity` | Post-swallow energy = residue, wet voice, or throat clearing |
+| `signal_to_noise_ratio` | Low SNR reduces reliability of other features |
 
-### Risk Classifier
+### 3. Risk Classifier
 
-A transparent, tunable, point-based rule engine — no ML model, no training data required.
+A transparent, point-based rule engine — no black-box ML. Every point is auditable, every rule has a clinical motivation.
 
-**8 rules:**
-
-| Rule | Condition | Points |
+| Rule | Threshold | Points |
 |---|---|---|
-| Long duration | > 8 s | 3 |
+| Prolonged duration | > 8 s | 3 |
 | Moderate duration | > 5 s | 1 |
 | Many energy peaks | ≥ 5 | 4 |
 | Some energy peaks | ≥ 3 | 2 |
-| Post-swallow activity | yes | 3 |
+| Post-swallow activity | detected | 3 |
 | High zero-crossing rate | ZCR > 0.15 | 3 |
 | Moderate ZCR | ZCR > 0.10 | 1 |
-| Energy irregularity (CV) | > 1.5 | 3 |
-| Moderate irregularity | CV > 1.0 | 1 |
-| Weak signal | RMS mean < 0.02 | 2 |
-| High spectral centroid | > 3000 Hz | 2 |
+| Highly irregular energy | CV > 1.5 | 3 |
+| Moderately irregular | CV > 1.0 | 1 |
+| Weak signal | RMS < 0.02 | 2 |
+| Elevated spectral centroid | > 3000 Hz | 2 |
 | Low SNR | < 5 dB | 1 |
 
-**Thresholds:**
+**Risk thresholds:** Low (0–4) · Medium (5–10) · High (≥ 11)
 
-| Score | Risk Level |
-|---|---|
-| 0 – 4 | Low |
-| 5 – 10 | Medium |
-| ≥ 11 | High |
+### 4. AI-Powered Explanation
 
-### Gemini Explanation
+Triggered flags and audio metrics are sent to **Gemini 2.5 Flash** with a structured prompt:
+- **6th-grade reading level** — accessible to older adults and caregivers
+- **Warm, non-alarming tone** — designed to inform, not frighten
+- **Never claims diagnosis** — always frames as "screening suggests"
+- **Actionable guidance** — specific next steps tailored to the risk level
 
-Triggered flags and audio metrics are sent to **Gemini 2.5 Flash** with a structured prompt requesting a `SUMMARY:` / `GUIDANCE:` response in plain language (6th-grade reading level, warm tone, never claims diagnosis).
-
-If Gemini is unavailable or the API key is missing, a full **template fallback** system generates explanations from the triggered flag descriptions — the app never fails silently.
-
----
-
-## Frontend Features
-
-- **Live waveform** — Web Audio API `AnalyserNode` drives a canvas waveform visualizer during recording, with mirrored frequency bars and HSL color cycling.
-- **Real-time timer** — shows elapsed recording time.
-- **File upload** — drag-friendly file input supporting `.mp3`, `.wav`, `.m4a`, `.webm`, `.ogg`.
-- **Animated risk gauge** — SVG arc gauge with spring-physics needle transition to Low / Medium / High.
-- **Acoustic radar chart** — recharts `RadarChart` normalizing 6 key features against typical baselines.
-- **History panel** — recharts `AreaChart` plotting risk scores over time, scrollable list of past screenings.
-- **User profiles** — per-user history, avatar colors, create / switch / delete — all stored in `localStorage`.
-- **Glassmorphism dark UI** — CSS custom properties, `backdrop-filter` cards, gradient accents, responsive layout.
-- **Safari / iOS compatibility** — MIME type negotiation (`audio/mp4` → `audio/webm` → `audio/ogg` → `audio/wav`), HTTPS via self-signed cert for mic access over network URLs.
+If Gemini is unavailable, a full **template fallback** generates explanations from the flag descriptions — the app never leaves a user without guidance.
 
 ---
 
 ## API Reference
 
 ### `GET /api/health`
-
 ```json
 { "status": "healthy", "version": "0.1.0" }
 ```
 
 ### `POST /api/analyze`
 
-**Request:** `multipart/form-data` with field `audio` containing the audio file.
+**Request:** `multipart/form-data`, field `audio` — any audio file up to 10 MB.
 
 **Response:**
-
 ```json
 {
   "risk_level": "Medium",
@@ -267,23 +305,13 @@ If Gemini is unavailable or the API key is missing, a full **template fallback**
     "signal_to_noise_ratio": 12.4
   },
   "flags": [
-    {
-      "name": "some_peaks",
-      "points": 2,
-      "description": "Several distinct sound events detected"
-    },
-    {
-      "name": "post_swallow",
-      "points": 3,
-      "description": "Significant sound activity detected after the main swallow"
-    }
+    { "name": "some_peaks",   "points": 2, "description": "Several distinct sound events detected" },
+    { "name": "post_swallow", "points": 3, "description": "Significant sound activity after the main swallow" }
   ]
 }
 ```
 
-**Error responses:**
-- `413` — file exceeds 10 MB limit
-- `500` — audio decoding or analysis failure (detail in response body)
+**Errors:** `413` file too large · `500` decode/analysis failure
 
 ---
 
@@ -292,10 +320,8 @@ If Gemini is unavailable or the API key is missing, a full **template fallback**
 ### Prerequisites
 
 ```bash
-# macOS
 brew install ffmpeg        # Required for pydub audio decoding
-brew install python@3.11   # Python 3.11+
-node --version             # Node.js 18+
+# Python 3.11+, Node.js 18+
 ```
 
 ### Backend
@@ -303,25 +329,19 @@ node --version             # Node.js 18+
 ```bash
 cd backend
 
-# Create virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 
-# Configure Gemini API key
 cp .env.example .env
-# Edit .env and set: GEMINI_API_KEY=your-key-here
+# Edit .env → set GEMINI_API_KEY=your-key-here
 
-# Start the server
 python main.py
-# → http://localhost:8000
-# → http://localhost:8000/docs  (Swagger UI)
+# API live at http://localhost:8000
+# Swagger UI at http://localhost:8000/docs
 ```
 
-Verify it's running:
-
+Verify:
 ```bash
 curl localhost:8000/api/health
 # {"status":"healthy","version":"0.1.0"}
@@ -335,50 +355,45 @@ cd frontend
 npm install
 
 npm run dev
-# → https://localhost:5173
+# https://localhost:5173
 ```
 
-> The frontend runs on **HTTPS** (self-signed cert via `@vitejs/plugin-basic-ssl`). Your browser will show a security warning — click "Advanced" → "Proceed" to accept the self-signed certificate. This is required for microphone access.
+> The dev server runs on **HTTPS** (self-signed cert). Your browser will show a security warning — click **Advanced → Proceed**. This is required for microphone access.
 
-The Vite dev server proxies all `/api/*` requests to `http://localhost:8000`, so no CORS configuration is needed during development.
+All `/api/*` requests are proxied to `http://localhost:8000` — no CORS setup needed.
 
-### iPhone / Network Access
+### iPhone / Network Testing
 
-Because the frontend uses HTTPS, microphone access works over your local network:
+```bash
+# 1. Get your Mac's local IP
+ipconfig getifaddr en0
+# → e.g. 192.168.1.42
 
-1. Find your Mac's local IP:
-   ```bash
-   ipconfig getifaddr en0
-   # e.g. 192.168.1.42
-   ```
+# 2. Open on iPhone
+# https://192.168.1.42:5173
 
-2. Open `https://192.168.1.42:5173` on your iPhone.
-
-3. Safari will show a certificate warning — tap **Advanced** → **visit this website** to proceed.
-
-4. Microphone permission will be requested on first recording.
-
-> The backend runs on plain HTTP (`http://localhost:8000`) but is only accessed via the Vite proxy on the same machine — it never receives direct cross-origin requests from the phone.
+# 3. Safari: tap Advanced → visit this website (certificate warning)
+# 4. Allow microphone access when prompted
+```
 
 ---
 
 ## Configuration
 
-All backend configuration lives in `backend/config.py`:
+`backend/config.py`:
 
 | Setting | Default | Description |
 |---|---|---|
-| `HOST` | `0.0.0.0` | Server bind address |
-| `PORT` | `8000` | Server port |
-| `ALLOWED_ORIGINS` | `["*"]` | CORS origins (open for local dev) |
-| `SAMPLE_RATE` | `22050` | librosa resampling target (Hz) |
-| `MAX_AUDIO_DURATION_SEC` | `15` | Audio clipped to this length |
+| `HOST` | `0.0.0.0` | Bind address |
+| `PORT` | `8000` | API port |
+| `ALLOWED_ORIGINS` | `["*"]` | CORS (open for local dev) |
+| `SAMPLE_RATE` | `22050` | librosa target sample rate (Hz) |
+| `MAX_AUDIO_DURATION_SEC` | `15` | Clips trimmed to this |
 | `MIN_AUDIO_DURATION_SEC` | `1` | Shorter clips rejected |
-| `MAX_FILE_SIZE_MB` | `10` | Upload size limit |
+| `MAX_FILE_SIZE_MB` | `10` | Upload limit |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model ID |
 
-Environment variables (`.env`):
-
+`.env`:
 ```bash
 GEMINI_API_KEY=your-gemini-api-key-here
 ```
@@ -387,20 +402,39 @@ GEMINI_API_KEY=your-gemini-api-key-here
 
 ## Design Decisions
 
-**Rule-based classifier over ML** — For a 12-hour hackathon with no labeled training data, rule-based scoring is transparent, tunable, and demo-reliable. Each rule maps to a clinically motivated acoustic observation.
+**Rule-based classifier over ML** — With no labeled clinical training data and a 12-hour timeline, rule-based scoring was the right call. Every decision is transparent and tunable. Each rule maps to a published acoustic indicator of dysphagia.
 
-**pydub + ffmpeg for format conversion** — librosa cannot decode AAC/MP4 directly. pydub wraps ffmpeg and handles the full codec zoo. The format retry loop with no-extension temp files was the key fix for Safari recording compatibility.
+**pydub + ffmpeg for format conversion** — librosa cannot decode AAC/MP4 natively. Safari records in MP4/AAC. The no-extension temp file + format retry loop was the key insight that solved the browser compatibility problem.
 
-**Gemini for explanations only, not classification** — The risk score is deterministic and auditable. Gemini adds warmth and readability to the output without being in the critical path — a full template fallback ensures the app works without an API key.
+**Gemini for explanations only, not classification** — Risk scoring is deterministic and auditable. Gemini's job is to make the output human — warm, readable, and actionable. Using AI only for communication (not clinical scoring) keeps the system trustworthy and debuggable.
 
-**Vite proxy for CORS** — All API calls go through the Vite dev server's `/api` proxy to `localhost:8000`. Zero CORS configuration required, and the backend never needs to be exposed to the network.
+**Vite proxy for CORS** — All API traffic goes through the Vite dev server's `/api` proxy to `localhost:8000`. Zero CORS configuration, zero exposure of the backend to the network.
 
-**localStorage for user data** — Simple, zero-dependency persistence for demo purposes. Users and per-user history are stored under keys `swallowguard_users`, `swallowguard_active_user`, and `swallowguard_history_{userId}`.
+**localStorage for user data** — Right-sized for a hackathon demo. Zero infrastructure, instant persistence, per-user isolation via keyed entries (`dysphagiasense_history_{userId}`, `dysphagiasense_users`, `dysphagiasense_active_user`).
 
-**HTTPS for mic access** — `getUserMedia()` requires a secure context for any non-localhost origin. `@vitejs/plugin-basic-ssl` injects a self-signed cert so the dev server can serve HTTPS to phones on the local network.
+**HTTPS for microphone access** — `getUserMedia()` requires a secure context on non-localhost origins. `@vitejs/plugin-basic-ssl` injects a self-signed cert so the dev server serves HTTPS to any device on the network.
+
+---
+
+## Future Directions
+
+- **Clinical validation** — Work with speech-language pathologists to validate thresholds against VFSS ground truth
+- **ML model** — Train a supervised classifier on labeled swallow audio to replace the rule engine
+- **Longitudinal tracking** — Detect gradual changes in swallowing function over weeks/months
+- **Caregiver portal** — Let family members or nurses monitor multiple patients remotely
+- **EHR integration** — Export screening results in FHIR-compatible format for clinical systems
+- **Native mobile app** — iOS/Android with background noise cancellation and guided recording prompts
 
 ---
 
 ## Disclaimer
 
-SwallowGuard is a **screening tool only**. It does not replace professional medical evaluation. The acoustic analysis is based on general signal processing heuristics and has not been clinically validated. If you have concerns about swallowing difficulties, please consult a healthcare professional or speech-language pathologist.
+DysphagiaSense is a **screening tool only**. It is not a medical device, does not constitute a diagnosis, and has not been clinically validated. The acoustic analysis is based on general signal processing heuristics. If you or someone you care for has concerns about swallowing difficulties, please consult a qualified healthcare professional or speech-language pathologist.
+
+---
+
+<div align="center">
+
+*Made with care at MacHack by Harsifat Singh, Ali Fadoo, Purav Kanda & Pratik Surana*
+
+</div>

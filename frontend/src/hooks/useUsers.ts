@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect } from "react";
 import type { User } from "../types";
 
-const USERS_KEY = "swallowguard_users";
-const ACTIVE_KEY = "swallowguard_active_user";
+const USERS_KEY = "dysphagiasense_users";
+const ACTIVE_KEY = "dysphagiasense_active_user";
 
 const AVATAR_COLORS = [
   "#6366f1",
@@ -73,7 +73,7 @@ export function useUsers() {
         setActiveUserId(null);
       }
       // Clean up that user's history
-      localStorage.removeItem(`swallowguard_history_${id}`);
+      localStorage.removeItem(`dysphagiasense_history_${id}`);
     },
     [activeUserId],
   );

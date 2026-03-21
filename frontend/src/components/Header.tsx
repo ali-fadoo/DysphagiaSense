@@ -22,7 +22,7 @@ export function Header({ onLogoClick, activeUser, users, onSwitchUser, onLogout,
               <line x1="12" x2="12" y1="19" y2="22" />
             </svg>
           </div>
-          <span className="logo-text">SwallowGuard</span>
+          <span className="logo-text">DysphagiaSense</span>
         </button>
 
         <div className="header-right">

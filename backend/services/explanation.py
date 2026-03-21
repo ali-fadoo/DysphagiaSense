@@ -32,7 +32,7 @@ async def generate_explanation(
             f"- {name}: {desc}" for name, _, desc in feature_flags
         )
 
-        prompt = f"""You are a health screening assistant for a swallowing difficulty (dysphagia) screening tool called SwallowGuard. Based on the acoustic analysis of a recorded swallowing sound, generate two pieces of text.
+        prompt = f"""You are a health screening assistant for a swallowing difficulty (dysphagia) screening tool called DysphagiaSense. Based on the acoustic analysis of a recorded swallowing sound, generate two pieces of text.
 
 RISK LEVEL: {risk_level}
 

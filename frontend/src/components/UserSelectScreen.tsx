@@ -29,7 +29,7 @@ export function UserSelectScreen({ users, onSelect, onCreate }: Props) {
               <line x1="12" x2="12" y1="19" y2="22" />
             </svg>
           </div>
-          <h1>SwallowGuard</h1>
+          <h1>DysphagiaSense</h1>
           <p className="text-muted">Select or create a profile to get started</p>
         </div>
 

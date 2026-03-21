@@ -4,7 +4,7 @@ from config import ALLOWED_ORIGINS, HOST, PORT
 from routers.analyze import router as analyze_router
 
 app = FastAPI(
-    title="SwallowGuard API",
+    title="DysphagiaSense API",
     description="Dysphagia risk screening tool - NOT a diagnostic device",
     version="0.1.0",
 )

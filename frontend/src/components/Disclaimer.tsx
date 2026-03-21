@@ -9,7 +9,7 @@ export function Disclaimer({ compact = false }: { compact?: boolean }) {
       <span>
         {compact
           ? "Screening tool only - not a medical diagnosis."
-          : "SwallowGuard is a screening tool only. It is NOT a medical diagnosis. Always consult a healthcare professional for medical advice."}
+          : "DysphagiaSense is a screening tool only. It is NOT a medical diagnosis. Always consult a healthcare professional for medical advice."}
       </span>
     </div>
   );

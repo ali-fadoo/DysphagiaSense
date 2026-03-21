@@ -4,7 +4,7 @@ import type { AnalysisResult, HistoryEntry } from "../types";
 const MAX_ENTRIES = 50;
 
 function storageKey(userId: string) {
-  return `swallowguard_history_${userId}`;
+  return `dysphagiasense_history_${userId}`;
 }
 
 function loadHistory(userId: string | null): HistoryEntry[] {

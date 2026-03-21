@@ -18,7 +18,8 @@
       "Bash(npm install:*)",
       "Bash(npx tsc:*)",
       "Bash(npx vite:*)",
-      "Bash(python -c \"from main import app; print\\(''OK''\\)\")"
+      "Bash(python -c \"from main import app; print\\(''OK''\\)\")",
+      "Bash(grep -r \"SwallowGuard\\\\|swallowguard\" /Users/harsifatsingh/Code/Projects/MacHack/DysphagiaSense --include=*.ts --include=*.tsx --include=*.py --include=*.html --include=*.css --include=*.json --include=*.md)"
     ]
   }
 }
