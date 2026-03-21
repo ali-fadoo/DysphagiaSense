@@ -1,8 +1,16 @@
+import type { User } from "../types";
+import { UserMenu } from "./UserMenu";
+
 interface Props {
   onLogoClick: () => void;
+  activeUser: User | null;
+  users: User[];
+  onSwitchUser: (id: string) => void;
+  onLogout: () => void;
+  onDeleteUser: (id: string) => void;
 }
 
-export function Header({ onLogoClick }: Props) {
+export function Header({ onLogoClick, activeUser, users, onSwitchUser, onLogout, onDeleteUser }: Props) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -16,9 +24,21 @@ export function Header({ onLogoClick }: Props) {
           </div>
           <span className="logo-text">SwallowGuard</span>
         </button>
-        <div className="header-badge">
-          <span className="badge-dot" />
-          Screening Tool
+
+        <div className="header-right">
+          <div className="header-badge">
+            <span className="badge-dot" />
+            Screening Tool
+          </div>
+          {activeUser && (
+            <UserMenu
+              activeUser={activeUser}
+              users={users}
+              onSwitch={onSwitchUser}
+              onLogout={onLogout}
+              onDelete={onDeleteUser}
+            />
+          )}
         </div>
       </div>
     </header>

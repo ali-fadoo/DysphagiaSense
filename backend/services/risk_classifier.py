@@ -90,9 +90,9 @@ def classify_risk(
         score += 1
 
     # Classification thresholds
-    if score >= 7:
+    if score >= 11:
         risk_level: Literal["Low", "Medium", "High"] = "High"
-    elif score >= 3:
+    elif score >= 7:
         risk_level = "Medium"
     else:
         risk_level = "Low"

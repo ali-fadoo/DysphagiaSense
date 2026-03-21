@@ -1,11 +1,13 @@
 import { useState, useCallback } from "react";
 import type { Screen, AnalysisResult } from "./types";
 import { Header } from "./components/Header";
+import { UserSelectScreen } from "./components/UserSelectScreen";
 import { WelcomeScreen } from "./components/WelcomeScreen";
 import { RecordScreen } from "./components/RecordScreen";
 import { ResultScreen } from "./components/ResultScreen";
 import { useAudioRecorder } from "./hooks/useAudioRecorder";
 import { useHistory } from "./hooks/useHistory";
+import { useUsers } from "./hooks/useUsers";
 import { useWaveform } from "./hooks/useWaveform";
 import { analyzeSwallow } from "./services/api";
 import "./App.css";
@@ -15,21 +17,22 @@ export default function App() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [isRecordingActive, setIsRecordingActive] = useState(false);
-  const { history, addEntry, clearHistory } = useHistory();
 
-  const { canvasRef, connectStream, disconnect } = useWaveform(isRecordingActive);
+  const { users, activeUser, createUser, switchUser, deleteUser, logout } =
+    useUsers();
+  const { history, addEntry, clearHistory } = useHistory(activeUser?.id ?? null);
+
+  const { canvasRef, connectStream, disconnect } =
+    useWaveform(isRecordingActive);
 
   const onStreamReady = useCallback(
-    (stream: MediaStream) => {
-      connectStream(stream);
-    },
+    (stream: MediaStream) => connectStream(stream),
     [connectStream],
   );
 
   const { state, startRecording, stopRecording, reset, setState } =
     useAudioRecorder(onStreamReady);
 
-  // Keep isRecordingActive in sync
   if (isRecordingActive !== state.isRecording) {
     setIsRecordingActive(state.isRecording);
   }
@@ -74,9 +77,39 @@ export default function App() {
     setScreen("welcome");
   };
 
+  const handleSwitchUser = (id: string) => {
+    handleStartOver();
+    switchUser(id);
+  };
+
+  const handleLogout = () => {
+    handleStartOver();
+    logout();
+  };
+
+  // No active user → show user select screen
+  if (!activeUser) {
+    return (
+      <div className="app-shell">
+        <UserSelectScreen
+          users={users}
+          onSelect={switchUser}
+          onCreate={(name) => createUser(name)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
-      <Header onLogoClick={handleStartOver} />
+      <Header
+        onLogoClick={handleStartOver}
+        activeUser={activeUser}
+        users={users}
+        onSwitchUser={handleSwitchUser}
+        onLogout={handleLogout}
+        onDeleteUser={deleteUser}
+      />
       <main className="app-main">
         <div className={`screen-container ${screen}`}>
           {screen === "welcome" && (

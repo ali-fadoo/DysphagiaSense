@@ -38,6 +38,13 @@ export interface HistoryEntry {
   flags: FlagData[];
 }
 
+export interface User {
+  id: string;
+  name: string;
+  color: string;
+  createdAt: number;
+}
+
 export type Screen = "welcome" | "recording" | "results";
 
 export interface RecorderState {
