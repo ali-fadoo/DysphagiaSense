@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import type { Screen, AnalysisResult } from "./types";
+import { Header } from "./components/Header";
 import { WelcomeScreen } from "./components/WelcomeScreen";
 import { RecordScreen } from "./components/RecordScreen";
 import { ResultScreen } from "./components/ResultScreen";
 import { useAudioRecorder } from "./hooks/useAudioRecorder";
+import { useHistory } from "./hooks/useHistory";
+import { useWaveform } from "./hooks/useWaveform";
 import { analyzeSwallow } from "./services/api";
 import "./App.css";
 
@@ -11,13 +14,36 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("welcome");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [isRecordingActive, setIsRecordingActive] = useState(false);
+  const { history, addEntry, clearHistory } = useHistory();
+
+  const { canvasRef, connectStream, disconnect } = useWaveform(isRecordingActive);
+
+  const onStreamReady = useCallback(
+    (stream: MediaStream) => {
+      connectStream(stream);
+    },
+    [connectStream],
+  );
+
   const { state, startRecording, stopRecording, reset, setState } =
-    useAudioRecorder();
+    useAudioRecorder(onStreamReady);
+
+  // Keep isRecordingActive in sync
+  if (isRecordingActive !== state.isRecording) {
+    setIsRecordingActive(state.isRecording);
+  }
 
   const handleFileSelected = (blob: Blob, name: string) => {
     reset();
+    disconnect();
     setUploadedFileName(name);
-    setState({ isRecording: false, isProcessing: false, audioBlob: blob, error: null });
+    setState({
+      isRecording: false,
+      isProcessing: false,
+      audioBlob: blob,
+      error: null,
+    });
   };
 
   const handleSubmit = async () => {
@@ -26,6 +52,7 @@ export default function App() {
     try {
       const analysisResult = await analyzeSwallow(state.audioBlob);
       setResult(analysisResult);
+      addEntry(analysisResult);
       setScreen("results");
     } catch (err) {
       setState((prev) => ({
@@ -41,40 +68,60 @@ export default function App() {
 
   const handleStartOver = () => {
     reset();
+    disconnect();
     setResult(null);
     setUploadedFileName(null);
     setScreen("welcome");
   };
 
   return (
-    <div className="app-container">
-      {screen === "welcome" && (
-        <WelcomeScreen onStart={() => setScreen("recording")} />
-      )}
-      {screen === "recording" && (
-        <RecordScreen
-          isRecording={state.isRecording}
-          audioBlob={state.audioBlob}
-          uploadedFileName={uploadedFileName}
-          error={state.error}
-          isProcessing={state.isProcessing}
-          onStartRecording={() => {
-            setUploadedFileName(null);
-            startRecording();
-          }}
-          onStopRecording={stopRecording}
-          onFileSelected={handleFileSelected}
-          onSubmit={handleSubmit}
-          onBack={() => {
-            reset();
-            setUploadedFileName(null);
-            setScreen("welcome");
-          }}
-        />
-      )}
-      {screen === "results" && result && (
-        <ResultScreen result={result} onStartOver={handleStartOver} />
-      )}
+    <div className="app-shell">
+      <Header onLogoClick={handleStartOver} />
+      <main className="app-main">
+        <div className={`screen-container ${screen}`}>
+          {screen === "welcome" && (
+            <WelcomeScreen
+              onStart={() => setScreen("recording")}
+              history={history}
+              onClearHistory={clearHistory}
+            />
+          )}
+          {screen === "recording" && (
+            <RecordScreen
+              isRecording={state.isRecording}
+              audioBlob={state.audioBlob}
+              uploadedFileName={uploadedFileName}
+              error={state.error}
+              isProcessing={state.isProcessing}
+              canvasRef={canvasRef}
+              onStartRecording={() => {
+                setUploadedFileName(null);
+                startRecording();
+              }}
+              onStopRecording={() => {
+                stopRecording();
+                disconnect();
+              }}
+              onFileSelected={handleFileSelected}
+              onSubmit={handleSubmit}
+              onBack={() => {
+                reset();
+                disconnect();
+                setUploadedFileName(null);
+                setScreen("welcome");
+              }}
+            />
+          )}
+          {screen === "results" && result && (
+            <ResultScreen
+              result={result}
+              history={history}
+              onClearHistory={clearHistory}
+              onStartOver={handleStartOver}
+            />
+          )}
+        </div>
+      </main>
     </div>
   );
 }

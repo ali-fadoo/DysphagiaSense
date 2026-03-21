@@ -16,7 +16,7 @@ function getSupportedMimeType(): string {
   return "";
 }
 
-export function useAudioRecorder() {
+export function useAudioRecorder(onStreamReady?: (stream: MediaStream) => void) {
   const [state, setState] = useState<RecorderState>({
     isRecording: false,
     isProcessing: false,
@@ -41,6 +41,7 @@ export function useAudioRecorder() {
         },
       });
       streamRef.current = stream;
+      onStreamReady?.(stream);
 
       const mimeType = getSupportedMimeType();
       const options: MediaRecorderOptions = mimeType ? { mimeType } : {};
@@ -79,7 +80,7 @@ export function useAudioRecorder() {
           : "Could not start recording. Please ensure your device has a microphone.";
       setState({ isRecording: false, isProcessing: false, audioBlob: null, error: message });
     }
-  }, []);
+  }, [onStreamReady]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {

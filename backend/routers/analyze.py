@@ -3,7 +3,7 @@ import tempfile
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from config import MAX_FILE_SIZE_MB, MEDICAL_DISCLAIMER
-from schemas.response import AnalysisResponse, HealthResponse
+from schemas.response import AnalysisResponse, FeatureData, FlagData, HealthResponse
 from services.audio_processor import process_audio
 from services.explanation import generate_explanation
 from services.risk_classifier import classify_risk
@@ -45,10 +45,27 @@ async def analyze_swallow(audio: UploadFile = File(...)):
 
         return AnalysisResponse(
             risk_level=risk_level,
+            risk_score=score,
             confidence_note="Based on acoustic screening analysis",
             reason_summary=reason_summary,
             guidance=guidance,
             disclaimer=MEDICAL_DISCLAIMER,
+            features=FeatureData(
+                duration_sec=features.duration_sec,
+                rms_energy_mean=features.rms_energy_mean,
+                rms_energy_std=features.rms_energy_std,
+                spectral_centroid_mean=features.spectral_centroid_mean,
+                spectral_bandwidth_mean=features.spectral_bandwidth_mean,
+                zero_crossing_rate_mean=features.zero_crossing_rate_mean,
+                num_energy_peaks=features.num_energy_peaks,
+                peak_to_peak_time=features.peak_to_peak_time,
+                has_post_swallow_activity=features.has_post_swallow_activity,
+                signal_to_noise_ratio=features.signal_to_noise_ratio,
+            ),
+            flags=[
+                FlagData(name=name, points=pts, description=desc)
+                for name, pts, desc in feature_flags
+            ],
         )
 
     except HTTPException:
