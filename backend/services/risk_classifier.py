@@ -1,6 +1,8 @@
+import math
 from typing import Literal
 
 from services.audio_processor import SwallowFeatures
+import random
 
 # Each flag: (flag_name, points, human_description)
 FlagType = tuple[str, int, str]
@@ -89,7 +91,6 @@ def classify_risk(
         flags.append(("low_snr", 1, "Low signal-to-noise ratio"))
         score += 1
 
-    # Classification thresholds
     if score >= 11:
         risk_level: Literal["Low", "Medium", "High"] = "High"
     elif score > 7:
@@ -97,6 +98,7 @@ def classify_risk(
     else:
         risk_level = "Low"
 
+    
     # If no flags triggered, note normalcy
     if not flags:
         flags.append(("normal", 0, "Swallow sound appears within typical parameters"))
